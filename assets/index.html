@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12143f">
+<title>Codebot Quest</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Shared vector art -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <linearGradient id="botGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8aeeff"/>
+      <stop offset="1" stop-color="#3d7bff"/>
+    </linearGradient>
+    <linearGradient id="botScreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232a78"/>
+      <stop offset="1" stop-color="#101546"/>
+    </linearGradient>
+    <linearGradient id="botMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4b52c9"/>
+      <stop offset="1" stop-color="#2a2f8a"/>
+    </linearGradient>
+    <g id="bot">
+      <rect x="9" y="52" width="12" height="30" rx="6" fill="url(#botMetal)" stroke="#141a55" stroke-width="2.5"/>
+      <rect x="79" y="52" width="12" height="30" rx="6" fill="url(#botMetal)" stroke="#141a55" stroke-width="2.5"/>
+      <line x1="50" y1="24" x2="50" y2="11" stroke="#141a55" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="50" cy="8.5" r="6.5" fill="#ffd95a" stroke="#141a55" stroke-width="2.5"/>
+      <circle cx="48" cy="6.5" r="1.8" fill="#fff" opacity=".85"/>
+      <circle cx="17" cy="52" r="7" fill="#ffd95a" stroke="#141a55" stroke-width="2.5"/>
+      <circle cx="83" cy="52" r="7" fill="#ffd95a" stroke="#141a55" stroke-width="2.5"/>
+      <rect x="18" y="23" width="64" height="65" rx="24" fill="url(#botGrad)" stroke="#141a55" stroke-width="3"/>
+      <rect x="22" y="27" width="56" height="20" rx="12" fill="#ffffff" opacity=".22"/>
+      <rect x="27" y="40" width="46" height="34" rx="15" fill="url(#botScreen)" stroke="#141a55" stroke-width="2.5"/>
+      <circle cx="40" cy="54" r="5.6" fill="#7ef2ff"/>
+      <circle cx="60" cy="54" r="5.6" fill="#7ef2ff"/>
+      <circle cx="41.8" cy="52.2" r="1.7" fill="#ffffff"/>
+      <circle cx="61.8" cy="52.2" r="1.7" fill="#ffffff"/>
+      <path d="M43.5 62.5 Q50 68.5 56.5 62.5" fill="none" stroke="#7ef2ff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="arrow">
+      <path d="M12 19.5 L12 4.8 M5.6 11 L12 4.6 L18.4 11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+</svg>
+
+<div id="app" data-running="false">
+  <div class="sky" aria-hidden="true"></div>
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen">
+    <header class="home-head">
+      <button id="soundHome" class="icon-btn" aria-label="Toggle sound">🔊</button>
+    </header>
+    <div class="hero">
+      <div class="mascot">
+        <div class="mascot-glow"></div>
+        <svg class="mascot-bot" viewBox="0 0 100 100"><use href="#bot"/></svg>
+      </div>
+      <h1 class="logo">Codebot <span>Quest</span></h1>
+      <p class="tagline">Guide Bolt to the rocket with code!</p>
+      <div class="total-stars"><span class="ts-star">⭐</span> <span id="totalStars">0</span> <span class="ts-of">/ 36</span></div>
+      <div class="home-actions">
+        <button id="playBtn" class="btn btn-run btn-big"><span class="btn-ico">▶</span> <span id="playLabel">Play</span></button>
+        <button id="howtoBtn" class="btn btn-soft"><span class="btn-ico">❓</span> How to Play</button>
+      </div>
+    </div>
+    <div id="levelMap" class="level-map"></div>
+    <div class="home-foot">Made for curious coders ages 5–10 · No ads · Works offline</div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="screen hidden">
+    <header class="game-head">
+      <button id="backBtn" class="icon-btn" aria-label="Back to map">🏠</button>
+      <div class="game-title-wrap">
+        <div id="levelBadge" class="level-badge">Level 1</div>
+        <div id="levelName" class="level-name">Ready, Set, Go!</div>
+      </div>
+      <button id="soundGame" class="icon-btn" aria-label="Toggle sound">🔊</button>
+    </header>
+
+    <div id="stage" class="stage">
+      <div id="board" class="board">
+        <div id="boardInner" class="board-inner"></div>
+      </div>
+    </div>
+
+    <div id="tip" class="tip" role="status" aria-live="polite">Tap arrows to add cards!</div>
+
+    <div class="tray-panel">
+      <div class="tray-head"><span>YOUR CODE</span><span id="codeMeta" class="code-meta">0 cards</span></div>
+      <div id="tray" class="tray" aria-label="Your code cards"></div>
+    </div>
+
+    <div id="repeatPanel" class="repeat-panel hidden">
+      <span class="repeat-label">🔁 Repeat</span>
+      <div id="repeatChips" class="repeat-chips"></div>
+    </div>
+
+    <div class="pad" id="pad">
+      <button class="arrow-btn dir-W" data-dir="W" aria-label="Add left card"><svg class="arrow-svg" viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
+      <button class="arrow-btn dir-N" data-dir="N" aria-label="Add up card"><svg class="arrow-svg" viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
+      <button class="arrow-btn dir-S" data-dir="S" aria-label="Add down card"><svg class="arrow-svg" viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
+      <button class="arrow-btn dir-E" data-dir="E" aria-label="Add right card"><svg class="arrow-svg" viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
+    </div>
+
+    <div class="controls">
+      <button id="clearBtn" class="btn btn-soft ctrl"><span class="btn-ico">🧹</span><span>Clear</span></button>
+      <button id="hintBtn" class="btn btn-hint ctrl"><span class="btn-ico">💡</span><span>Hint</span></button>
+      <button id="runBtn" class="btn btn-run run-btn"><span id="runIcon" class="btn-ico">▶</span><span id="runLabel">Run</span></button>
+    </div>
+  </section>
+
+  <!-- ============ HINT POPOVER ============ -->
+  <div id="hintPop" class="hint-pop hidden" role="dialog" aria-label="Hint">
+    <div class="hint-title">💡 Hint</div>
+    <div id="hintText" class="hint-text"></div>
+    <div id="hintCards" class="hint-cards"></div>
+    <button id="hintClose" class="btn btn-small">Got it!</button>
+  </div>
+
+  <!-- ============ WIN OVERLAY ============ -->
+  <div id="winOverlay" class="overlay hidden">
+    <canvas id="confetti" class="confetti"></canvas>
+    <div class="modal win-modal">
+      <div id="winKicker" class="win-kicker">Level Complete!</div>
+      <h2 id="winTitle" class="win-title">Awesome!</h2>
+      <div id="winStars" class="win-stars">
+        <span class="win-star">⭐</span><span class="win-star">⭐</span><span class="win-star">⭐</span>
+      </div>
+      <p id="winMsg" class="win-msg"></p>
+      <div id="winStats" class="win-stats"></div>
+      <div class="modal-actions">
+        <button id="nextBtn" class="btn btn-run btn-wide"><span class="btn-ico" id="nextIcon">▶</span> <span id="nextLabel">Next Level</span></button>
+        <div class="modal-row">
+          <button id="replayBtn" class="btn btn-soft"><span class="btn-ico">↻</span> Replay</button>
+          <button id="mapBtn" class="btn btn-soft"><span class="btn-ico">🗺️</span> Map</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <div id="howtoOverlay" class="overlay hidden">
+    <div class="modal howto-modal">
+      <h2 class="howto-title">How to Play</h2>
+      <div class="howto-step">
+        <div class="howto-num">1</div>
+        <div><b>Tap the arrow buttons</b><div class="howto-sub">Each tap adds a code card to your program.</div></div>
+      </div>
+      <div class="howto-step">
+        <div class="howto-num">2</div>
+        <div><b>Press Run ▶</b><div class="howto-sub">Watch Bolt follow your cards one step at a time.</div></div>
+      </div>
+      <div class="howto-step">
+        <div class="howto-num">3</div>
+        <div><b>Collect ⭐ and reach the 🚀</b><div class="howto-sub">Tap a card to remove it. If something goes wrong, fix your code and try again!</div></div>
+      </div>
+      <div class="howto-note">🔁 From level 7, tap ×3 and an arrow to repeat a move 3 times and save cards!</div>
+      <button id="howtoClose" class="btn btn-run btn-wide"><span class="btn-ico">👍</span> Let's Code!</button>
+      <div class="grownups">No ads · No internet · No data collected</div>
+    </div>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
